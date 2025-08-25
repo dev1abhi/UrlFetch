@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video URL Fetcher Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-section h3 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #5a67d8;
+        }
+        #results {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            min-height: 100px;
+        }
+        .video-container {
+            margin: 20px 0;
+        }
+        video {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Video URL Fetcher Extension Test Page</h1>
+        <p>This page contains various types of video content to test the Chrome extension's ability to detect video URLs.</p>
+
+        <div class="test-section">
+            <h3>1. Direct Video Element</h3>
+            <div class="video-container">
+                <video controls>
+                    <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>2. Simulated API Calls</h3>
+            <p>Click these buttons to simulate API calls that return video URLs:</p>
+            <button onclick="simulateVideoAPI()">Fetch Video API</button>
+            <button onclick="simulateM3U8API()">Fetch M3U8 Playlist</button>
+            <button onclick="simulateStreamAPI()">Fetch Stream URL</button>
+            <div id="results"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3. Dynamic Content</h3>
+            <p>This will add video elements dynamically to test DOM monitoring:</p>
+            <button onclick="addDynamicVideo()">Add Dynamic Video</button>
+            <div id="dynamic-content"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4. Instructions</h3>
+            <ol>
+                <li>Install the Video URL Fetcher extension</li>
+                <li>Open this test page</li>
+                <li>Click the extension icon in the toolbar</li>
+                <li>Interact with the buttons above to generate video URLs</li>
+                <li>Check if the extension detects and displays the video URLs</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        function simulateVideoAPI() {
+            const results = document.getElementById('results');
+            results.innerHTML += '<p>Simulating video API call...</p>';
+            
+            // Simulate fetch request with video URL in response
+            fetch('data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({
+                video_url: "https://example.com/videos/sample-video.mp4",
+                title: "Sample Video",
+                duration: 120
+            })))
+            .then(response => response.json())
+            .then(data => {
+                results.innerHTML += '<p>✅ API Response: ' + JSON.stringify(data) + '</p>';
+            });
+        }
+
+        function simulateM3U8API() {
+            const results = document.getElementById('results');
+            results.innerHTML += '<p>Simulating M3U8 API call...</p>';
+            
+            // Simulate XMLHttpRequest with M3U8 URL
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({
+                playlist_url: "https://example.com/streams/live-stream.m3u8",
+                quality: "1080p",
+                type: "hls"
+            })));
+            xhr.onload = function() {
+                results.innerHTML += '<p>✅ M3U8 Response: ' + xhr.responseText + '</p>';
+            };
+            xhr.send();
+        }
+
+        function simulateStreamAPI() {
+            const results = document.getElementById('results');
+            results.innerHTML += '<p>Simulating stream API call...</p>';
+            
+            // Simulate fetch with streaming URL
+            fetch('data:text/plain;charset=utf-8,' + encodeURIComponent(
+                'https://stream.example.com/video/12345/playlist.m3u8\n' +
+                'https://cdn.example.com/media/video-stream.webm\n' +
+                'https://api.example.com/video/stream?id=67890'
+            ))
+            .then(response => response.text())
+            .then(data => {
+                results.innerHTML += '<p>✅ Stream URLs: <br>' + data.replace(/\n/g, '<br>') + '</p>';
+            });
+        }
+
+        function addDynamicVideo() {
+            const container = document.getElementById('dynamic-content');
+            const videoElement = document.createElement('video');
+            videoElement.controls = true;
+            videoElement.style.width = '100%';
+            videoElement.style.maxWidth = '400px';
+            
+            const source = document.createElement('source');
+            source.src = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4';
+            source.type = 'video/mp4';
+            
+            videoElement.appendChild(source);
+            container.appendChild(videoElement);
+            
+            container.innerHTML += '<p>✅ Dynamic video element added!</p>';
+        }
+
+        // Simulate some background API calls on page load
+        setTimeout(() => {
+            simulateVideoAPI();
+        }, 2000);
+
+        setTimeout(() => {
+            simulateM3U8API();
+        }, 4000);
+    </script>
+</body>
+</html>
+
